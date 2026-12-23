@@ -6,6 +6,7 @@ function App() {
   const[name,setName]=useState('');
   const[type,setType]=useState('');
   const[status,setStatus]=useState('Available');
+  const [editId, setEditId] = useState(null);
   useEffect(()=>{axios.get('http://localhost:3000/api/equipment')
     .then((res) => {
       setEquipment(res.data);
@@ -19,6 +20,30 @@ function App() {
 try {const equipData = {name: name,
       type: type,
       status: status};
+      if (editId) {
+  const res = await axios.put(
+    `http://localhost:3000/api/equipment/${editId}`,
+    {
+      name: name,
+      type: type,
+      status: status
+    }
+  );
+
+  const updatedEquipment = equipment.map((item) => {
+    if (item._id === editId) {
+      return res.data;
+    }
+    return item;
+  });
+
+  setEquipment(updatedEquipment);
+  setEditId(null);
+  setName('');
+  setType('');
+  setStatus('Available');
+  return;
+}
 const result = await axios.post(
       'http://localhost:3000/api/equipment',
       equipData );
@@ -31,6 +56,15 @@ const result = await axios.post(
      catch (error) {console.log('Failed to add equipment:', error);
   }
 };
+const handleEdit = (item) => {
+  setEditId(item._id);
+  setName(item.name);
+  setType(item.type);
+  setStatus(item.status);
+};
+
+
+
   return (<div className="table-container"><h1>
     Equipment Tracker</h1><form onSubmit={handleSubmit}>
       <input type ="text"
@@ -56,6 +90,7 @@ const result = await axios.post(
       <th>Name</th>
       <th>Type</th>
       <th>Status</th>
+      <th>Action</th>
     </tr>
   </thead>
   <tbody>
@@ -75,6 +110,9 @@ const result = await axios.post(
   {item.status === 'Maintenance' && (
     <span className="maintenance">Maintenance</span>
   )}
+</td>
+ <td>
+  <button type ="button" onClick={()=>handleEdit(item)}>Edit</button>
 </td>
       </tr>
     ))}

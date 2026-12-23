@@ -27,7 +27,7 @@ h1 {
 }
 
 .equipment-table th {
-  background-color: #0480fc;
+  background-color: #3b3d3f;
   color: grey;
   padding: 16px;
   font-size: 14px;
@@ -50,7 +50,7 @@ h1 {
 }
 
 .in-use {
-  background-color: white;
+  background-color: lightblue;
   color: blue;
   padding: 6px 12px;
   border-radius: 20px;
