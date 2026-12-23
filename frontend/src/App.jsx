@@ -1,4 +1,5 @@
 import {useState,useEffect}from 'react';
+import { io } from 'socket.io-client';
 import axios from 'axios';
 import './App.css';
 function App() {
@@ -7,15 +8,31 @@ function App() {
   const[type,setType]=useState('');
   const[status,setStatus]=useState('Available');
   const [editId, setEditId] = useState(null);
-  useEffect(()=>{axios.get('http://localhost:3000/api/equipment')
-    .then((res) => {
-      setEquipment(res.data);
-    })
-    .catch((e) => {
-      console.log('Error fetching equipment:', e);
-    });
-   
-  },[]);
+useEffect(() => {
+
+  const loadEquipment = () => {
+    axios.get('http://localhost:3000/api/equipment')
+      .then((res) => {
+        setEquipment(res.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
+
+  loadEquipment();
+
+  const socket = io('http://localhost:3000');
+
+  socket.on('equipmentChanged', () => {
+    loadEquipment();
+  });
+
+  return () => {
+    socket.disconnect();
+  };
+
+}, []);
   const handleSubmit = async (e) => { e.preventDefault();
 try {const equipData = {name: name,
       type: type,
