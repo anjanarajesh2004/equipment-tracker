@@ -62,8 +62,29 @@ const handleEdit = (item) => {
   setType(item.type);
   setStatus(item.status);
 };
+const handleDelete = async (id) => {
+  const confirmDelete = window.confirm(
+    "Are you sure you want to delete this equipment?"
+  );
 
+  if (!confirmDelete) {
+    return;
+  }
+  try {
+    await axios.delete(
+      `http://localhost:3000/api/equipment/${id}`
+    );
 
+    const updatedEquipment = equipment.filter((item) => {
+      return item._id !== id;
+    });
+
+    setEquipment(updatedEquipment);
+
+  } catch (error) {
+    console.log('Failed to delete equipment:', error);
+  }
+};
 
   return (<div className="table-container"><h1>
     Equipment Tracker</h1><form onSubmit={handleSubmit}>
@@ -114,6 +135,12 @@ const handleEdit = (item) => {
  <td>
   <button type ="button" onClick={()=>handleEdit(item)}>Edit</button>
 </td>
+<button
+  type="button"
+  onClick={() => handleDelete(item._id)}
+>
+  Delete
+</button>
       </tr>
     ))}
   </tbody>
