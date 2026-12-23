@@ -12,7 +12,6 @@ app.post('/api/equipment', async (req, res) => {
   try{
     await equip(req.body).save();
     res.send("Equipment added successfully");
-
   }
       catch (error) {
         res.status(500).send("Error adding equipment");
@@ -20,13 +19,34 @@ app.post('/api/equipment', async (req, res) => {
 
 });
 app.get('/api/equipment',async(req,res)=>
-{try{
-  const data = await equip.find();
+{try{const data = await equip.find();
   res.send(data);
 }
-catch(error){
-  res.status(500).send("error fetching equipment")
+catch(error){res.status(500).send("error fetching equipment")
 }});
+app.put('/api/equipment/:id', async (req, res) => {
+    try {const updatedEquipment=await equip.findByIdAndUpdate(req.params.id, req.body,{ new: true, runValidators: true });
+        
+        if (!updatedEquipment) {
+    return res.status(404).send("Equipment not found");
+}
+res.json(updatedEquipment);
+    
+      }
+    catch (error) {res.status(500).send("Error updating equipment");
+    }
+    
+});
+app.delete('/api/equipment/:id', async (req, res) => {
+    try {
+        const savedEquipment=await equip.findByIdAndDelete(req.params.id);
+         if (!savedEquipment) {
+    return res.status(404).send("Equipment not found");}
+        res.send("Equipment deleted successfully");}
+    catch (error) {
+        res.status(500).send("Error deleting equipment");
+    }
+});
 
 
 app.get('/', (req, res) => {
