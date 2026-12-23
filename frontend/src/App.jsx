@@ -86,7 +86,20 @@ const handleDelete = async (id) => {
   }
 };
 
-  return (<div className="table-container"><h1>
+  return (<div className="table-container">
+    <div className="dashboard">
+  <div className="count">
+    <h3>Total Equipment</h3>
+    <h2>{equipment.length}</h2>
+  </div>
+
+  <div className="count">
+    <h3>Available Equipment</h3>
+    <h2>
+      {equipment.filter((item) => item.status === 'Available').length}
+    </h2>
+  </div>
+</div><h1>
     Equipment Tracker</h1><form onSubmit={handleSubmit}>
       <input type ="text"
       placeholder="Equipment Name"
@@ -134,13 +147,14 @@ const handleDelete = async (id) => {
 </td>
  <td>
   <button type ="button" onClick={()=>handleEdit(item)}>Edit</button>
-</td>
+
 <button
   type="button"
   onClick={() => handleDelete(item._id)}
 >
   Delete
 </button>
+</td>
       </tr>
     ))}
   </tbody>
