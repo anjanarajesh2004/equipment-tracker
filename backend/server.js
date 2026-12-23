@@ -1,17 +1,19 @@
 const express = require('express');
+const cors = require('cors');
 const mongoose = require('mongoose');
 require('dotenv').config();
 const equip = require('./models/Equipment');
 const app = express();
 app.use(express.json());
+app.use(cors());
 
 const port =3000;
 
 
 app.post('/api/equipment', async (req, res) => {
   try{
-    await equip(req.body).save();
-    res.send("Equipment added successfully");
+    const savedEquipment=await equip(req.body).save();
+    res.status(201).json(savedEquipment);
   }
       catch (error) {
         res.status(500).send("Error adding equipment");
