@@ -15,8 +15,24 @@ function App() {
     });
    
   },[]);
+  const handleSubmit = async (e) => { e.preventDefault();
+try {const equipData = {name: name,
+      type: type,
+      status: status};
+const result = await axios.post(
+      'http://localhost:3000/api/equipment',
+      equipData );
+
+    setEquipment((prevEquipment) => [   ...prevEquipment,result.data]);
+
+    setName('');
+    setType('');
+    setStatus('Available');}
+     catch (error) {console.log('Failed to add equipment:', error);
+  }
+};
   return (<div><h1>
-    Equipment Tracker</h1><form>
+    Equipment Tracker</h1><form onSubmit={handleSubmit}>
       <input type ="text"
       placeholder="Equipment Name"
       value={name}
