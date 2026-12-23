@@ -31,7 +31,7 @@ const result = await axios.post(
      catch (error) {console.log('Failed to add equipment:', error);
   }
 };
-  return (<div><h1>
+  return (<div className="table-container"><h1>
     Equipment Tracker</h1><form onSubmit={handleSubmit}>
       <input type ="text"
       placeholder="Equipment Name"
@@ -50,7 +50,7 @@ const result = await axios.post(
       </select>
       <button type="submit">Add Equipment</button>
     </form>
-    <table>
+    <table className="equipment-table">
   <thead>
     <tr>
       <th>Name</th>
@@ -63,7 +63,19 @@ const result = await axios.post(
       <tr key={item._id}>
         <td>{item.name}</td>
         <td>{item.type}</td>
-        <td>{item.status}</td>
+        <td>
+  {item.status === 'Available' && (
+    <span className="available">Available</span>
+  )}
+
+  {item.status === 'In use' && (
+    <span className="in-use">In Use</span>
+  )}
+
+  {item.status === 'Maintenance' && (
+    <span className="maintenance">Maintenance</span>
+  )}
+</td>
       </tr>
     ))}
   </tbody>
