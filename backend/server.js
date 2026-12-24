@@ -1,4 +1,6 @@
 const express = require('express');
+const authRoutes = require('./routes/authRoutes');
+const authMiddleware = require('./middleware/authMiddleware');
 const cors = require('cors');
 const { createServer} = require('http');
 const {Server}=require('socket.io');
@@ -20,10 +22,11 @@ console.log('A user disconnected');});
 });
 app.use(express.json());
 app.use(cors());
+app.use('/api', authRoutes);
 
 const port =3000;
 
-app.post('/api/equipment', async (req, res) => {
+app.post('/api/equipment',authMiddleware,async (req, res) => {
   try{
     const savedEquipment=await equip(req.body).save();
     io.emit('equipmentChanged');
@@ -35,13 +38,13 @@ app.post('/api/equipment', async (req, res) => {
 
 });
 
-app.get('/api/equipment',async(req,res)=>
+app.get('/api/equipment',authMiddleware,async(req,res)=>
 {try{const data = await equip.find();
   res.send(data);
 }
 catch(error){res.status(500).send("error fetching equipment")
 }});
-app.put('/api/equipment/:id', async (req, res) => {
+app.put('/api/equipment/:id',authMiddleware,async (req, res) => {
     try {const updatedEquipment=await equip.findByIdAndUpdate(req.params.id, req.body,{ new: true, runValidators: true });
         
         if (!updatedEquipment) {
@@ -56,7 +59,7 @@ res.json(updatedEquipment);
     }
     
 });
-app.delete('/api/equipment/:id', async (req, res) => {
+app.delete('/api/equipment/:id',authMiddleware,async (req, res) => {
     try {
         const savedEquipment=await equip.findByIdAndDelete(req.params.id);
          if (!savedEquipment) {
@@ -76,7 +79,7 @@ mongoose.connect(process.env.MONGO_URI)
   .then(() => {
     console.log('MongoDB connected successfully');
 
-    server.listen(port, () => {
+    server.listen(port,'0.0.0.0', () => {
       console.log(`Server running on port ${port}`);
     });
   })
